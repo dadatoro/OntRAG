@@ -1,0 +1,1343 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix : <http://example.org/security-evaluation#> .
+
+# ============================================================
+# Ontology Metadata
+# ============================================================
+<http://example.org/security-evaluation>
+    rdf:type owl:Ontology ;
+    rdfs:label "网络安全等级保护测评本体"@zh ;
+    rdfs:label "Security Evaluation Ontology for China Cybersecurity Classified Protection"@en ;
+    rdfs:comment """
+    基于以下国家标准:
+    - GB/T 22239-2019 信息安全技术 网络安全等级保护基本要求
+    - GB/T 28448-2019 信息安全技术 网络安全等级保护测评要求
+    - GB/T 28449-2018 信息安全技术 网络安全等级保护测评过程指南
+    - GB/T 36627-2018 信息安全技术 网络安全等级保护测试评估技术指南
+    - 公网安[2025]2391号 网络安全等级保护高风险判定指引
+    """@zh ;
+    owl:versionInfo "1.0.0" ;
+    rdfs:seeAlso <https://github.com/HKUDS/LightRAG> .
+
+
+# ============================================================
+# 一、OWL Classes — 类层次
+# ============================================================
+
+# --- Top-level ---
+:SecurityConcept rdf:type owl:Class ;
+    rdfs:label "安全概念"@zh ;
+    rdfs:comment "所有安全评估概念的抽象根类"@zh .
+
+# --- 系统级 ---
+:EvaluationSystem rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评系统"@zh ;
+    rdfs:comment "被测评的信息系统或等级保护对象"@zh .
+
+:SecurityLevel rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "安全等级"@zh ;
+    rdfs:comment "安全保护等级，包含S/A/G三个维度"@zh .
+
+:SecurityLevelS rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityLevel ;
+    rdfs:label "安全保护等级(S维度)"@zh ;
+    rdfs:comment "系统安全保护等级 S1~S5"@zh .
+
+:SecurityLevelA rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityLevel ;
+    rdfs:label "业务信息安全等级(A维度)"@zh ;
+    rdfs:comment "业务信息安全等级 A1~A5"@zh .
+
+:SecurityLevelG rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityLevel ;
+    rdfs:label "系统服务安全等级(G维度)"@zh ;
+    rdfs:comment "系统服务安全等级 G1~G5"@zh .
+
+# --- 安全结构级 ---
+:SecurityCategory rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "安全类目"@zh ;
+    rdfs:comment "等保十大安全类目"@zh .
+
+:PhysicalSecurity rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全物理环境"@zh ;
+    rdfs:comment "PES - Physical Environment Security"@en .
+
+:CommunicationNetwork rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全通信网络"@zh ;
+    rdfs:comment "CNS - Communication Network Security"@en .
+
+:BoundarySecurity rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全区域边界"@zh ;
+    rdfs:comment "ABS - Area Boundary Security"@en .
+
+:ComputingEnvironment rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全计算环境"@zh ;
+    rdfs:comment "CES - Computing Environment Security"@en .
+
+:SecurityManagementCenter rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全管理中心"@zh ;
+    rdfs:comment "SMC - Security Management Center"@en .
+
+:SecurityPolicySystem rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全管理制度"@zh ;
+    rdfs:comment "PSS - Policy and Security System"@en .
+
+:SecurityOrganization rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全管理机构"@zh ;
+    rdfs:comment "ORS - Organization and Resources for Security"@en .
+
+:SecurityPersonnel rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全管理人员"@zh ;
+    rdfs:comment "HRS - Human Resource Security"@en .
+
+:SecurityConstruction rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全建设管理"@zh ;
+    rdfs:comment "CMS - Construction Management Security"@en .
+
+:SecurityOperation rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityCategory ;
+    rdfs:label "安全运维管理"@zh ;
+    rdfs:comment "MMS - Maintenance and Management Security"@en .
+
+:ControlPoint rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "控制点"@zh ;
+    rdfs:comment "安全类目下的安全控制点"@zh .
+
+:AssessmentItem rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评项"@zh ;
+    rdfs:comment "具体的测评单元"@zh .
+
+:AssessmentCriteria rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评指标"@zh ;
+    rdfs:comment "测评项的要求内容"@zh .
+
+# --- 测评要素级 ---
+:AssessmentTarget rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评对象"@zh ;
+    rdfs:comment "被评估对象类型：设备、文档、人员"@zh .
+
+:Device rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentTarget ;
+    rdfs:label "设备"@zh ;
+    rdfs:comment "服务器、防火墙、交换机等硬件设备"@zh .
+
+:Document rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentTarget ;
+    rdfs:label "文档"@zh ;
+    rdfs:comment "安全制度、记录等文档类测评对象"@zh .
+
+:Person rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentTarget ;
+    rdfs:label "人员"@zh ;
+    rdfs:comment "安全主管、管理员等人员类测评对象"@zh .
+
+:AssessmentProcedure rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评实施"@zh ;
+    rdfs:comment "测评实施方法：访谈、核查、测试"@zh .
+
+:AssessmentResult rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "判定结果"@zh ;
+    rdfs:comment "测评项的判定结论"@zh .
+
+:Conformant rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentResult ;
+    rdfs:label "符合"@zh ;
+    rdfs:comment "测评项全部要求内容与预期结果一致"@zh .
+
+:NonConformant rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentResult ;
+    rdfs:label "不符合"@zh ;
+    rdfs:comment "测评项要求内容未满足"@zh .
+
+:PartiallyConformant rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentResult ;
+    rdfs:label "部分符合"@zh ;
+    rdfs:comment "测评项部分要求内容满足，部分不满足"@zh .
+
+:NotApplicable rdf:type owl:Class ;
+    rdfs:subClassOf :AssessmentResult ;
+    rdfs:label "不适用"@zh ;
+    rdfs:comment "测评项不适用于当前评估对象"@zh .
+
+# --- 证据与问题级 ---
+:Evidence rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "证据"@zh ;
+    rdfs:comment "测评过程中的具体证据，如截图、配置命令输出、访谈记录"@zh .
+
+:NonCompliance rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "不符合项"@zh ;
+    rdfs:comment "判定为不符合或部分符合的具体问题描述"@zh .
+
+:Remediation rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "整改建议"@zh ;
+    rdfs:comment "针对不符合项的修复措施"@zh .
+
+# --- 组件与人员级 ---
+:SystemComponent rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "系统组件"@zh ;
+    rdfs:comment "被测评的具体设备或软件"@zh .
+
+:SecurityPolicy rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "管理制度"@zh ;
+    rdfs:comment "安全管理制度文档"@zh .
+
+:PersonnelRole rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "人员角色"@zh ;
+    rdfs:comment "安全主管、系统管理员、审计管理员等"@zh .
+
+:SecurityIncident rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "安全事件"@zh ;
+    rdfs:comment "安全日志记录的事件"@zh .
+
+# --- 测试方法级 ---
+:TestMethod rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测试方法"@zh ;
+    rdfs:comment "技术测试手段：漏洞扫描、渗透测试、配置核查等"@zh .
+
+:TestTool rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测试工具"@zh ;
+    rdfs:comment "测试过程中使用的工具"@zh .
+
+:TestResult rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测试结果"@zh ;
+    rdfs:comment "测试产出的结果"@zh .
+
+:TechnicalValidation rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "技术验证"@zh ;
+    rdfs:comment "验证性测试的具体路径或证据"@zh .
+
+# --- 风险级 ---
+:HighRiskCriteria rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "高风险判例"@zh ;
+    rdfs:comment "公网安[2025]2391号定义的86个高风险判例"@zh .
+
+:HighRiskScenario rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "高风险场景"@zh ;
+    rdfs:comment "具体风险场景描述"@zh .
+
+:RiskLevel rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "风险等级"@zh .
+
+:HighRisk rdf:type owl:Class ;
+    rdfs:subClassOf :RiskLevel ;
+    rdfs:label "高风险"@zh .
+
+:MediumRisk rdf:type owl:Class ;
+    rdfs:subClassOf :RiskLevel ;
+    rdfs:label "中风险"@zh .
+
+:LowRisk rdf:type owl:Class ;
+    rdfs:subClassOf :RiskLevel ;
+    rdfs:label "低风险"@zh .
+
+# --- 流程级 ---
+:AssessmentPhase rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评阶段"@zh ;
+    rdfs:comment "准备、方案编制、现场测评、报告编制"@zh .
+
+:AssessmentTask rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评任务"@zh ;
+    rdfs:comment "各阶段下的具体任务"@zh .
+
+:OutputDocument rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "输出文档"@zh ;
+    rdfs:comment "各任务的输出产物"@zh .
+
+:OverallConclusion rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "测评结论"@zh ;
+    rdfs:comment "符合、基本符合、不符合"@zh .
+
+:RiskAnalysis rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "风险分析"@zh ;
+    rdfs:comment "安全危害分析"@zh .
+
+:CompositeScore rdf:type owl:Class ;
+    rdfs:subClassOf :SecurityConcept ;
+    rdfs:label "综合得分"@zh ;
+    rdfs:comment "最终综合得分 0-100"@zh .
+
+
+# ============================================================
+# 二、Object Properties — 对象属性
+# ============================================================
+
+# --- 层级结构属性 ---
+:has_category rdf:type owl:ObjectProperty ;
+    rdfs:label "包含类目"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :SecurityCategory ;
+    rdfs:comment "测评系统包含哪些安全类目"@zh .
+
+:has_control_point rdf:type owl:ObjectProperty ;
+    rdfs:label "包含控制点"@zh ;
+    rdfs:domain :SecurityCategory ;
+    rdfs:range :ControlPoint ;
+    rdfs:comment "安全类目下有哪些控制点"@zh .
+
+:has_assessment_item rdf:type owl:ObjectProperty ;
+    rdfs:label "包含测评项"@zh ;
+    rdfs:domain :ControlPoint ;
+    rdfs:range :AssessmentItem ;
+    rdfs:comment "控制点下有哪些测评项"@zh .
+
+:classified_as_S rdf:type owl:ObjectProperty ;
+    rdfs:label "安全保护等级(S)"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :SecurityLevelS .
+
+:classified_as_A rdf:type owl:ObjectProperty ;
+    rdfs:label "业务信息安全等级(A)"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :SecurityLevelA .
+
+:classified_as_G rdf:type owl:ObjectProperty ;
+    rdfs:label "系统服务安全等级(G)"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :SecurityLevelG .
+
+:classified_as_effective rdf:type owl:ObjectProperty ;
+    rdfs:label "实际测评等级"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :SecurityLevelS ;
+    rdfs:comment "实际测评等级 = max(S,A,G)"@zh .
+
+# --- 测评结构属性 ---
+:has_criteria rdf:type owl:ObjectProperty ;
+    rdfs:label "有测评指标"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentCriteria .
+
+:has_target rdf:type owl:ObjectProperty ;
+    rdfs:label "有测评对象"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentTarget .
+
+:has_procedure rdf:type owl:ObjectProperty ;
+    rdfs:label "有测评实施"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentProcedure .
+
+:has_result rdf:type owl:ObjectProperty ;
+    rdfs:label "有判定结果"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentResult .
+
+:performed_on rdf:type owl:ObjectProperty ;
+    rdfs:label "作用于"@zh ;
+    rdfs:domain :AssessmentProcedure ;
+    rdfs:range :SystemComponent ;
+    rdfs:comment "测评实施作用于哪个系统组件"@zh .
+
+:backed_by rdf:type owl:ObjectProperty ;
+    rdfs:label "证据支持"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :Evidence ;
+    rdfs:comment "判定结果基于哪些证据"@zh .
+
+# --- 逻辑约束属性 ---
+:depends_on rdf:type owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "依赖"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentItem ;
+    rdfs:comment "A的判定依赖于B"@zh .
+
+:contradicts rdf:type owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "矛盾"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :AssessmentResult ;
+    rdfs:comment "两个判定结果互相矛盾"@zh .
+
+:implies rdf:type owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "蕴含"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :AssessmentResult ;
+    rdfs:comment "一个判定结果蕴含另一个"@zh .
+
+:mutually_exclusive rdf:type owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "互斥"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentItem ;
+    rdfs:comment "两个测评项不可同时不符合"@zh .
+
+:cross_refers rdf:type owl:ObjectProperty ;
+    rdfs:label "交叉引用"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentItem ;
+    rdfs:comment "不同章节引用同一测评项"@zh .
+
+:same_component_ref rdf:type owl:ObjectProperty ;
+    rdfs:label "同组件引用"@zh ;
+    rdfs:domain :SystemComponent ;
+    rdfs:range :AssessmentItem ;
+    rdfs:comment "同一组件在多个测评项中被引用"@zh .
+
+# --- 整改属性 ---
+:triggers rdf:type owl:ObjectProperty ;
+    rdfs:label "触发整改"@zh ;
+    rdfs:domain :NonCompliance ;
+    rdfs:range :Remediation ;
+    rdfs:comment "不符合项触发整改建议"@zh .
+
+:has_nc_item rdf:type owl:ObjectProperty ;
+    rdfs:label "有不符合项"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :NonCompliance .
+
+:assigned_to rdf:type owl:ObjectProperty ;
+    rdfs:label "分配给"@zh ;
+    rdfs:domain :Remediation ;
+    rdfs:range :PersonnelRole ;
+    rdfs:comment "整改责任分配"@zh .
+
+:violates_policy rdf:type owl:ObjectProperty ;
+    rdfs:label "违反制度"@zh ;
+    rdfs:domain :NonCompliance ;
+    rdfs:range :SecurityPolicy ;
+    rdfs:comment "不符合项违反了哪条管理制度"@zh .
+
+# --- 风险属性 ---
+:has_high_risk rdf:type owl:ObjectProperty ;
+    rdfs:label "触发高风险判例"@zh ;
+    rdfs:domain :NonCompliance ;
+    rdfs:range :HighRiskCriteria .
+
+:has_risk_level rdf:type owl:ObjectProperty ;
+    rdfs:label "有风险等级"@zh ;
+    rdfs:domain :NonCompliance ;
+    rdfs:range :RiskLevel .
+
+:applicable_level rdf:type owl:ObjectProperty ;
+    rdfs:label "适用等级"@zh ;
+    rdfs:domain :HighRiskCriteria ;
+    rdfs:range :SecurityLevel ;
+    rdfs:comment "该判例适用的安全等级范围"@zh .
+
+:has_remediation rdf:type owl:ObjectProperty ;
+    rdfs:label "有整改措施"@zh ;
+    rdfs:domain :HighRiskCriteria ;
+    rdfs:range :Remediation ;
+    rdfs:comment "高风险对应的整改措施(附录B)"@zh .
+
+:mapped_to_control rdf:type owl:ObjectProperty ;
+    rdfs:label "对应控制点"@zh ;
+    rdfs:domain :HighRiskCriteria ;
+    rdfs:range :ControlPoint .
+
+:mapped_to_assessment rdf:type owl:ObjectProperty ;
+    rdfs:label "对应测评项"@zh ;
+    rdfs:domain :HighRiskCriteria ;
+    rdfs:range :AssessmentItem .
+
+# --- 测试属性 ---
+:verified_by rdf:type owl:ObjectProperty ;
+    rdfs:label "被验证"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :TestMethod ;
+    rdfs:comment "判定被哪种测试方法验证"@zh .
+
+:used_tool rdf:type owl:ObjectProperty ;
+    rdfs:label "使用工具"@zh ;
+    rdfs:domain :TestMethod ;
+    rdfs:range :TestTool .
+
+:produced_result rdf:type owl:ObjectProperty ;
+    rdfs:label "产出结果"@zh ;
+    rdfs:domain :TestMethod ;
+    rdfs:range :TestResult .
+
+:validates rdf:type owl:ObjectProperty ;
+    rdfs:label "证实/证伪"@zh ;
+    rdfs:domain :TechnicalValidation ;
+    rdfs:range :AssessmentResult ;
+    rdfs:comment "技术验证证实或证伪判定结果"@zh .
+
+# --- 分级属性 ---
+:level_requirement rdf:type owl:ObjectProperty ;
+    rdfs:label "等级要求"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :SecurityLevel ;
+    rdfs:comment "该测评项适用的安全等级"@zh .
+
+:enhanced_from rdf:type owl:ObjectProperty ;
+    rdfs:label "增强自"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range :AssessmentItem ;
+    rdfs:comment "本级测评项基于低一级的增强"@zh .
+
+# --- 流程属性 ---
+:has_phase rdf:type owl:ObjectProperty ;
+    rdfs:label "有测评阶段"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :AssessmentPhase .
+
+:has_conclusion rdf:type owl:ObjectProperty ;
+    rdfs:label "有测评结论"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :OverallConclusion .
+
+:has_composite_score rdf:type owl:ObjectProperty ;
+    rdfs:label "有综合得分"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range :CompositeScore .
+
+:has_risk_assessment rdf:type owl:ObjectProperty ;
+    rdfs:label "有风险分析"@zh ;
+    rdfs:domain :NonCompliance ;
+    rdfs:range :RiskAnalysis .
+
+:aggregates_to rdf:type owl:ObjectProperty ;
+    rdfs:label "汇总为"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :AssessmentResult ;
+    rdfs:comment "单项判定汇总为单元判定"@zh .
+
+:aggregates_to_unit rdf:type owl:ObjectProperty ;
+    rdfs:label "汇总至类目"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :SecurityCategory .
+
+:corrected_by rdf:type owl:ObjectProperty ;
+    rdfs:label "整体测评修正"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range :AssessmentResult ;
+    rdfs:comment "整体测评修正了原判定"@zh .
+
+:feeds_into rdf:type owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "输入至"@zh ;
+    rdfs:domain :AssessmentTask ;
+    rdfs:range :AssessmentTask ;
+    rdfs:comment "前序任务输出给后续任务"@zh .
+
+:has_task rdf:type owl:ObjectProperty ;
+    rdfs:label "包含任务"@zh ;
+    rdfs:domain :AssessmentPhase ;
+    rdfs:range :AssessmentTask .
+
+:produces rdf:type owl:ObjectProperty ;
+    rdfs:label "产出文档"@zh ;
+    rdfs:domain :AssessmentTask ;
+    rdfs:range :OutputDocument .
+
+:assesses_harm rdf:type owl:ObjectProperty ;
+    rdfs:label "评估危害"@zh ;
+    rdfs:domain :RiskAnalysis ;
+    rdfs:range :SecurityIncident .
+
+# --- 推理结果属性 (SWRL 规则输出) ---
+:hasAnomaly rdf:type owl:ObjectProperty ;
+    rdfs:label "存在异常"@zh ;
+    rdfs:comment "SWRL规则推理出的异常标记"@zh .
+
+:hasLogicalConflict rdf:type owl:ObjectProperty ;
+    rdfs:label "存在逻辑矛盾"@zh ;
+    rdfs:comment "SWRL规则推理出的逻辑矛盾"@zh .
+
+:markAsSuspicious rdf:type owl:ObjectProperty ;
+    rdfs:label "标记为可疑"@zh ;
+    rdfs:comment "SWRL规则标记的可疑项"@zh .
+
+:markAsSuspectCorrection rdf:type owl:ObjectProperty ;
+    rdfs:label "标记为可疑修正"@zh ;
+    rdfs:comment "SWRL规则标记的可疑整体测评修正"@zh .
+
+:triggersHighRisk rdf:type owl:ObjectProperty ;
+    rdfs:label "触发高风险标识"@zh ;
+    rdfs:comment "SWRL规则触发的高风险标记"@zh .
+
+:impliesConclusion rdf:type owl:ObjectProperty ;
+    rdfs:label "蕴含结论"@zh .
+
+:addNonCompliance rdf:type owl:ObjectProperty ;
+    rdfs:label "添加不符合项"@zh .
+
+
+# ============================================================
+# 三、Data Properties — 数据类型属性
+# ============================================================
+
+:hasSystemName rdf:type owl:DatatypeProperty ;
+    rdfs:label "系统名称"@zh ;
+    rdfs:domain :EvaluationSystem ;
+    rdfs:range xsd:string .
+
+:hasSecurityLevelCode rdf:type owl:DatatypeProperty ;
+    rdfs:label "等级代码"@zh ;
+    rdfs:domain :SecurityLevel ;
+    rdfs:range xsd:string ;
+    rdfs:comment "如 S2A3G3"@zh .
+
+:hasScore rdf:type owl:DatatypeProperty ;
+    rdfs:label "得分"@zh ;
+    rdfs:domain :CompositeScore ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "综合得分 0~100"@zh .
+
+:hasRiskLevelCode rdf:type owl:DatatypeProperty ;
+    rdfs:label "风险等级代码"@zh ;
+    rdfs:domain :RiskLevel ;
+    rdfs:range xsd:string ;
+    rdfs:comment "高/中/低"@zh .
+
+:hasAssessmentDate rdf:type owl:DatatypeProperty ;
+    rdfs:label "测评日期"@zh ;
+    rdfs:domain :AssessmentItem ;
+    rdfs:range xsd:date .
+
+:hasCheckResult rdf:type owl:DatatypeProperty ;
+    rdfs:label "检查结果"@zh ;
+    rdfs:domain :AssessmentResult ;
+    rdfs:range xsd:string ;
+    rdfs:comment "符合/不符合/部分符合/不适用"@zh .
+
+:hasCVSSScore rdf:type owl:DatatypeProperty ;
+    rdfs:label "CVSS评分"@zh ;
+    rdfs:domain :TestMethod ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "漏洞CVSS评分 0~10"@zh .
+
+:hasAge rdf:type owl:DatatypeProperty ;
+    rdfs:label "发现天数"@zh ;
+    rdfs:domain :NonCompliance ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "不符合项发现至今的天数"@zh .
+
+:hasDescription rdf:type owl:DatatypeProperty ;
+    rdfs:label "描述"@zh ;
+    rdfs:domain :SecurityConcept ;
+    rdfs:range xsd:string .
+
+:hasControlPointID rdf:type owl:DatatypeProperty ;
+    rdfs:label "控制点编号"@zh ;
+    rdfs:domain :ControlPoint ;
+    rdfs:range xsd:string ;
+    rdfs:comment "如 PES-CP01, CNS-CP02"@zh .
+
+:hasRequirementDimension rdf:type owl:DatatypeProperty ;
+    rdfs:label "要求维度"@zh ;
+    rdfs:domain :ControlPoint ;
+    rdfs:range xsd:string ;
+    rdfs:comment "S(安全保护)/A(业务信息安全)/G(系统服务安全)"@zh .
+
+
+# ============================================================
+# 四、Disjointness Axioms — 不相交约束
+# ============================================================
+
+[ rdf:type owl:AllDisjointClasses ;
+    owl:members ( :Conformant :NonConformant :PartiallyConformant :NotApplicable ) ] .
+
+[ rdf:type owl:AllDisjointClasses ;
+    owl:members (
+        :PhysicalSecurity :CommunicationNetwork :BoundarySecurity
+        :ComputingEnvironment :SecurityManagementCenter :SecurityPolicySystem
+        :SecurityOrganization :SecurityPersonnel :SecurityConstruction
+        :SecurityOperation
+    ) ] .
+
+[ rdf:type owl:AllDisjointClasses ;
+    owl:members ( :HighRisk :MediumRisk :LowRisk ) ] .
+
+[ rdf:type owl:AllDisjointClasses ;
+    owl:members ( :SecurityLevelS :SecurityLevelA :SecurityLevelG ) ] .
+
+[ rdf:type owl:AllDisjointClasses ;
+    owl:members ( :Device :Document :Person ) ] .
+
+
+# ============================================================
+# 五、Functional Properties & Cardinality Restrictions
+# ============================================================
+
+:classified_as_S rdf:type owl:FunctionalProperty .
+:classified_as_A rdf:type owl:FunctionalProperty .
+:classified_as_G rdf:type owl:FunctionalProperty .
+:has_composite_score rdf:type owl:FunctionalProperty .
+:has_conclusion rdf:type owl:FunctionalProperty .
+
+# 每个测评项必须有且仅有一个判定结果
+:AssessmentItem rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty :has_result ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :AssessmentResult
+] .
+
+# 每个测评项必须有测评指标
+:AssessmentItem rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty :has_criteria ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :AssessmentCriteria
+] .
+
+# 每个测评系统必须有安全等级
+:EvaluationSystem rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty :classified_as_S ;
+    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+    owl:onClass :SecurityLevelS
+] .
+
+
+# ============================================================
+# 六、SWRL Rules — 推理规则 (as rdfs:comment for compatibility)
+# ============================================================
+
+:S1_Rule_Component_Cross_Check rdf:type owl:Axiom ;
+    rdfs:label "Rule 1: 同组件跨章节矛盾检测"@zh ;
+    rdfs:comment """
+    SystemComponent(?c) ^ AssessmentItem(?i1) ^ AssessmentItem(?i2) ^
+    same_component_ref(?c, ?i1) ^ same_component_ref(?c, ?i2) ^
+    differentFrom(?i1, ?i2) ^ has_result(?i1, ?r1) ^ has_result(?i2, ?r2) ^
+    ContradictoryResults(?r1, ?r2)
+    -> hasAnomaly(?c, \"组件判定不一致\")
+    """ .
+
+:S2_Rule_Dependency_Logic rdf:type owl:Axiom ;
+    rdfs:label "Rule 2: 依赖链矛盾检测"@zh ;
+    rdfs:comment """
+    depends_on(?itemA, ?itemB) ^ has_result(?itemA, ?resultA) ^
+    has_result(?itemB, ?resultB) ^ Conformant(?resultA) ^ NonConformant(?resultB)
+    -> hasLogicalConflict(?itemA, \"A依赖B但A通过而B不通过\")
+    """ .
+
+:S3_Rule_High_Risk_Trigger rdf:type owl:Axiom ;
+    rdfs:label "Rule 3: 高风险自动触发"@zh ;
+    rdfs:comment """
+    NonCompliance(?nc) ^ has_high_risk(?nc, ?hr) ^ HighRiskCriteria(?hr) ^
+    applicable_level(?hr, ?level) ^ classified_as_S(?system, ?level) ^
+    EvaluationSystem(?system)
+    -> has_risk_level(?nc, \"高\")
+    """ .
+
+:S4_Rule_Evidence_Vs_Conclusion rdf:type owl:Axiom ;
+    rdfs:label "Rule 4: 证据与结论不一致检测"@zh ;
+    rdfs:comment """
+    AssessmentResult(?r) ^ Conformant(?r) ^ backed_by(?r, ?e) ^
+    Evidence(?e) ^ containsNegativeKeyword(?e, true)
+    -> markAsSuspicious(?r, \"证据与结论不符\")
+    """ .
+
+:S5_Rule_High_Risk_Conclusion rdf:type owl:Axiom ;
+    rdfs:label "Rule 5: 高风险导致结论不符合"@zh ;
+    rdfs:comment """
+    EvaluationSystem(?sys) ^ has_category(?sys, ?cat) ^
+    has_control_point(?cat, ?cp) ^ has_assessment_item(?cp, ?item) ^
+    has_result(?item, ?result) ^ has_nc_item(?item, ?nc) ^
+    has_risk_level(?nc, \"高\")
+    -> impliesConclusion(?sys, \"不符合\")
+    """ .
+
+:S6_Rule_Overall_Assessment rdf:type owl:Axiom ;
+    rdfs:label "Rule 6: 整体测评修正验证 [已移除 / DEPRECATED]"@zh ;
+    owl:deprecated true ;
+    rdfs:comment """
+    [返修v2 移除说明] 本规则在当前系统实现中为空占位（未实现推理逻辑），
+    为保证论文“8 条 SWRL 规则”与可运行系统严格一致，已停用。
+    保留原始规则体如下，留待后续工作补全后再启用：
+
+    corrected_by(?originalResult, ?overallAssess) ^
+    NonConformant(?originalResult) ^ has_result(?correctedItem, ?correctedResult) ^
+    Conformant(?correctedResult) ^ differentFrom(?originalResult, ?correctedResult) ^
+    NOT (depends_on(?otherItem, ?correctedItem) ^
+         has_result(?otherItem, ?supportingResult) ^ Conformant(?supportingResult))
+    -> markAsSuspectCorrection(?overallAssess, \"整体测评修正依据不足\")
+    """ .
+
+:S7_Rule_Empty_Password rdf:type owl:Axiom ;
+    rdfs:label "Rule 7: 空口令高危判定"@zh ;
+    rdfs:comment """
+    AssessmentItem(?item) ^ has_result(?item, ?result) ^
+    NonConformant(?result) ^ has_criteria(?item, ?criteria) ^
+    containsText(?criteria, \"身份鉴别\") ^ containsText(?result, \"空口令\")
+    -> triggersHighRisk(?result, \"HR-6.4.1.1\")
+    """ .
+
+:S8_Rule_Assessment_Overdue rdf:type owl:Axiom ;
+    rdfs:label "Rule 8: 测评超期检测"@zh ;
+    rdfs:comment """
+    EvaluationSystem(?sys) ^ classified_as_S(?sys, ?level) ^
+    SecurityLevel(?level) ^ hasStringValue(?level, \"L3\") ^
+    has_category(?sys, ?cat) ^ has_control_point(?cat, ?cp) ^
+    has_assessment_item(?cp, ?item) ^ has_result(?item, ?result) ^
+    hasDateValue(?result, ?date) ^ lessThan(?date, \"2024-01-01\"^^xsd:date)
+    -> addNonCompliance(?cat, \"测评超期\")
+    """ .
+
+:S9_Rule_Level_Consistency rdf:type owl:Axiom ;
+    rdfs:label "Rule 9: 定级一致性约束"@zh ;
+    rdfs:comment """
+    SecurityLevel(?sl) ^ level_S(?sl, ?s) ^ level_A(?sl, ?a) ^ level_G(?sl, ?g) ^
+    (swrlb:greaterThan(?s, ?g) v swrlb:greaterThan(?a, ?g))
+    -> hasLogicalConflict(?sl, \"业务信息/系统服务安全级高于整体安全保护等级\")
+    """ .
+
+
+# ============================================================
+# 七、Named Individuals — 10大安全类目实例
+# ============================================================
+
+:PES rdf:type :PhysicalSecurity , owl:NamedIndividual ;
+    rdfs:label "安全物理环境"@zh ;
+    :hasDescription "Physical Environment Security - 物理安全"@en .
+
+:CNS rdf:type :CommunicationNetwork , owl:NamedIndividual ;
+    rdfs:label "安全通信网络"@zh ;
+    :hasDescription "Communication Network Security - 通信网络安全"@en .
+
+:ABS rdf:type :BoundarySecurity , owl:NamedIndividual ;
+    rdfs:label "安全区域边界"@zh ;
+    :hasDescription "Area Boundary Security - 区域边界安全"@en .
+
+:CES rdf:type :ComputingEnvironment , owl:NamedIndividual ;
+    rdfs:label "安全计算环境"@zh ;
+    :hasDescription "Computing Environment Security - 计算环境安全"@en .
+
+:SMC rdf:type :SecurityManagementCenter , owl:NamedIndividual ;
+    rdfs:label "安全管理中心"@zh ;
+    :hasDescription "Security Management Center - 安全管理中心"@en .
+
+:PSS rdf:type :SecurityPolicySystem , owl:NamedIndividual ;
+    rdfs:label "安全管理制度"@zh ;
+    :hasDescription "Policy and Security System - 管理制度"@en .
+
+:ORS rdf:type :SecurityOrganization , owl:NamedIndividual ;
+    rdfs:label "安全管理机构"@zh ;
+    :hasDescription "Organization and Resources for Security - 管理机构"@en .
+
+:HRS rdf:type :SecurityPersonnel , owl:NamedIndividual ;
+    rdfs:label "安全管理人员"@zh ;
+    :hasDescription "Human Resource Security - 人员安全"@en .
+
+:CMS rdf:type :SecurityConstruction , owl:NamedIndividual ;
+    rdfs:label "安全建设管理"@zh ;
+    :hasDescription "Construction Management Security - 建设管理"@en .
+
+:MMS rdf:type :SecurityOperation , owl:NamedIndividual ;
+    rdfs:label "安全运维管理"@zh ;
+    :hasDescription "Maintenance and Management Security - 运维管理"@en .
+
+
+# ============================================================
+# 八、Named Individuals — 71个L3控制点实例
+# ============================================================
+
+# 8.1 安全物理环境 PES (10控制点)
+:CP_PES_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "物理位置选择"@zh ;
+    :hasControlPointID "PES-CP01" ;
+    :hasRequirementDimension "S" ;
+    :hasDescription "机房选址防震防风防雨，避免顶层/地下室"@zh .
+
+:CP_PES_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "物理访问控制"@zh ;
+    :hasControlPointID "PES-CP02" ;
+    :hasDescription "出入口专人值守或配置电子门禁"@zh .
+
+:CP_PES_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "防盗窃和防破坏"@zh ;
+    :hasControlPointID "PES-CP03" ;
+    :hasDescription "设备固定、标识、线缆隐蔽"@zh .
+
+:CP_PES_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "防雷击"@zh ;
+    :hasControlPointID "PES-CP04" ;
+    :hasDescription "接地系统"@zh .
+
+:CP_PES_CP05 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "防火"@zh ;
+    :hasControlPointID "PES-CP05" ;
+    :hasDescription "火灾自动消防系统 + 耐火建材"@zh .
+
+:CP_PES_CP06 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "防水和防潮"@zh ;
+    :hasControlPointID "PES-CP06" ;
+    :hasDescription "雨水渗透 + 水蒸气结露 + 积水防护"@zh .
+
+:CP_PES_CP07 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "防静电"@zh ;
+    :hasControlPointID "PES-CP07" ;
+    :hasDescription "防静电地板/地面 + 接地"@zh .
+
+:CP_PES_CP08 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "温湿度控制"@zh ;
+    :hasControlPointID "PES-CP08" ;
+    :hasDescription "自动调节设施"@zh .
+
+:CP_PES_CP09 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "电力供应"@zh ;
+    :hasControlPointID "PES-CP09" ;
+    :hasDescription "稳压器 + 过压防护 + 短期备用电源"@zh .
+
+:CP_PES_CP10 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "电磁防护"@zh ;
+    :hasControlPointID "PES-CP10" ;
+    :hasDescription "电源线和通信线缆隔离铺设"@zh .
+
+# 8.2 安全通信网络 CNS (3控制点)
+:CP_CNS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "网络架构"@zh ;
+    :hasControlPointID "CNS-CP01" ;
+    :hasDescription "区域划分、地址分配、重要区域隔离"@zh .
+
+:CP_CNS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "通信传输"@zh ;
+    :hasControlPointID "CNS-CP02" ;
+    :hasDescription "校验技术/密码技术保证数据传输完整性+保密性"@zh .
+
+:CP_CNS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "可信验证"@zh ;
+    :hasControlPointID "CNS-CP03" ;
+    :hasDescription "可信根验证+报警+审计记录至安全管理中心"@zh .
+
+# 8.3 安全区域边界 ABS (6控制点)
+:CP_ABS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "边界防护"@zh ;
+    :hasControlPointID "ABS-CP01" ;
+    :hasDescription "受控接口通信、限制无线、冗余链路"@zh .
+
+:CP_ABS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "访问控制"@zh ;
+    :hasControlPointID "ABS-CP02" ;
+    :hasDescription "规则设置、白名单/黑名单、会话状态检查"@zh .
+
+:CP_ABS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "入侵防范"@zh ;
+    :hasControlPointID "ABS-CP03" ;
+    :hasDescription "关键节点监视攻击行为"@zh .
+
+:CP_ABS_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "恶意代码和垃圾邮件防范"@zh ;
+    :hasControlPointID "ABS-CP04" ;
+    :hasDescription "检测清除+升级更新"@zh .
+
+:CP_ABS_CP05 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全审计"@zh ;
+    :hasControlPointID "ABS-CP05" ;
+    :hasDescription "审计覆盖+记录保护+备份"@zh .
+
+:CP_ABS_CP06 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "可信验证"@zh ;
+    :hasControlPointID "ABS-CP06" ;
+    :hasDescription "边界设备可信验证+审计记录"@zh .
+
+# 8.4 安全计算环境 CES (11控制点)
+:CP_CES_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "身份鉴别"@zh ;
+    :hasControlPointID "CES-CP01" ;
+    :hasDescription "唯一标识、复杂度、登录失败处理、远程管理加密"@zh .
+
+:CP_CES_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "访问控制"@zh ;
+    :hasControlPointID "CES-CP02" ;
+    :hasDescription "账户权限、默认账户、最小权限、权限分离、访问控制粒度"@zh .
+
+:CP_CES_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全审计"@zh ;
+    :hasControlPointID "CES-CP03" ;
+    :hasDescription "审计覆盖+保护+备份+进程事件审计"@zh .
+
+:CP_CES_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "入侵防范"@zh ;
+    :hasControlPointID "CES-CP04" ;
+    :hasDescription "最小安装、关闭服务、终端限制、漏洞发现修补"@zh .
+
+:CP_CES_CP05 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "恶意代码防范"@zh ;
+    :hasControlPointID "CES-CP05" ;
+    :hasDescription "防恶意代码软件+升级"@zh .
+
+:CP_CES_CP06 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "可信验证"@zh ;
+    :hasControlPointID "CES-CP06" ;
+    :hasDescription "计算设备可信验证+审计记录"@zh .
+
+:CP_CES_CP07 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "数据完整性"@zh ;
+    :hasControlPointID "CES-CP07" ;
+    :hasDescription "传输+存储完整性校验"@zh .
+
+:CP_CES_CP08 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "数据保密性"@zh ;
+    :hasControlPointID "CES-CP08" ;
+    :hasDescription "传输+存储保密性，采用密码技术"@zh .
+
+:CP_CES_CP09 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "数据备份恢复"@zh ;
+    :hasControlPointID "CES-CP09" ;
+    :hasDescription "本地+异地+冗余"@zh .
+
+:CP_CES_CP10 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "剩余信息保护"@zh ;
+    :hasControlPointID "CES-CP10" ;
+    :hasDescription "存储空间释放前清除"@zh .
+
+:CP_CES_CP11 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "个人信息保护"@zh ;
+    :hasControlPointID "CES-CP11" ;
+    :hasDescription "采集必需+禁止未授权访问"@zh .
+
+# 8.5 安全管理中心 SMC (4控制点)
+:CP_SMC_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "系统管理"@zh ;
+    :hasControlPointID "SMC-CP01" ;
+    :hasDescription "身份鉴别+操作审计+资源管理"@zh .
+
+:CP_SMC_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "审计管理"@zh ;
+    :hasControlPointID "SMC-CP02" ;
+    :hasDescription "审计管理员+审计记录分析"@zh .
+
+:CP_SMC_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全管理"@zh ;
+    :hasControlPointID "SMC-CP03" ;
+    :hasDescription "安全管理员+安全策略配置"@zh .
+
+:CP_SMC_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "集中管控"@zh ;
+    :hasControlPointID "SMC-CP04" ;
+    :hasDescription "统一管控+策略下发+告警+时间同步"@zh .
+
+# 8.6 安全管理制度 PSS (4控制点)
+:CP_PSS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全策略"@zh ;
+    :hasControlPointID "PSS-CP01" ;
+    :hasDescription "总体方针+目标+框架"@zh .
+
+:CP_PSS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "管理制度"@zh ;
+    :hasControlPointID "PSS-CP02" ;
+    :hasDescription "管理内容制度+操作规程"@zh .
+
+:CP_PSS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "制定和发布"@zh ;
+    :hasControlPointID "PSS-CP03" ;
+    :hasDescription "专人制定+正式发布+版本控制"@zh .
+
+:CP_PSS_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "评审和修订"@zh ;
+    :hasControlPointID "PSS-CP04" ;
+    :hasDescription "定期评审修订"@zh .
+
+# 8.7 安全管理机构 ORS (5控制点)
+:CP_ORS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "岗位设置"@zh ;
+    :hasControlPointID "ORS-CP01" ;
+    :hasDescription "安全主管+系统管理员+审计管理员+安全管理员"@zh .
+
+:CP_ORS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "人员配备"@zh ;
+    :hasControlPointID "ORS-CP02" ;
+    :hasDescription "配备对应数量管理人员"@zh .
+
+:CP_ORS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "授权和审批"@zh ;
+    :hasControlPointID "ORS-CP03" ;
+    :hasDescription "审批事项+审批流程"@zh .
+
+:CP_ORS_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "沟通和合作"@zh ;
+    :hasControlPointID "ORS-CP04" ;
+    :hasDescription "内部沟通+外部合作+外联单位列表"@zh .
+
+:CP_ORS_CP05 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "审核和检查"@zh ;
+    :hasControlPointID "ORS-CP05" ;
+    :hasDescription "常规安全检查"@zh .
+
+# 8.8 安全管理人员 HRS (4控制点)
+:CP_HRS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "人员录用"@zh ;
+    :hasControlPointID "HRS-CP01" ;
+    :hasDescription "专人负责+背景审查"@zh .
+
+:CP_HRS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "人员离岗"@zh ;
+    :hasControlPointID "HRS-CP02" ;
+    :hasDescription "终止权限+收回物品"@zh .
+
+:CP_HRS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全意识教育和培训"@zh ;
+    :hasControlPointID "HRS-CP03" ;
+    :hasDescription "培训+告知责任"@zh .
+
+:CP_HRS_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "外部人员访问管理"@zh ;
+    :hasControlPointID "HRS-CP04" ;
+    :hasDescription "书面申请+专人陪同+备案+权限清除"@zh .
+
+# 8.9 安全建设管理 CMS (10控制点)
+:CP_CMS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "定级和备案"@zh ;
+    :hasControlPointID "CMS-CP01" ;
+    :hasDescription "定级文档+专家论证+批准+备案"@zh .
+
+:CP_CMS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全方案设计"@zh ;
+    :hasControlPointID "CMS-CP02" ;
+    :hasDescription "措施选择+方案设计+专家论证"@zh .
+
+:CP_CMS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "产品采购和使用"@zh ;
+    :hasControlPointID "CMS-CP03" ;
+    :hasDescription "合规采购+密码产品合规"@zh .
+
+:CP_CMS_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "自行软件开发"@zh ;
+    :hasControlPointID "CMS-CP04" ;
+    :hasDescription "开发环境分离+安全性测试+恶意代码检测"@zh .
+
+:CP_CMS_CP05 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "外包软件开发"@zh ;
+    :hasControlPointID "CMS-CP05" ;
+    :hasDescription "恶意代码检测+文档提供"@zh .
+
+:CP_CMS_CP06 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "工程实施"@zh ;
+    :hasControlPointID "CMS-CP06" ;
+    :hasDescription "专人管理+实施方案"@zh .
+
+:CP_CMS_CP07 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "测试验收"@zh ;
+    :hasControlPointID "CMS-CP07" ;
+    :hasDescription "验收方案+安全性测试"@zh .
+
+:CP_CMS_CP08 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "系统交付"@zh ;
+    :hasControlPointID "CMS-CP08" ;
+    :hasDescription "交付清单+培训+文档"@zh .
+
+:CP_CMS_CP09 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "等级测评"@zh ;
+    :hasControlPointID "CMS-CP09" ;
+    :hasDescription "定期测评+重大变更测评"@zh .
+
+:CP_CMS_CP10 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "服务供应商选择"@zh ;
+    :hasControlPointID "CMS-CP10" ;
+    :hasDescription "合规选择+协议签订"@zh .
+
+# 8.10 安全运维管理 MMS (14控制点)
+:CP_MMS_CP01 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "环境管理"@zh ;
+    :hasControlPointID "MMS-CP01" ;
+    :hasDescription "机房安全+制度+来访接待"@zh .
+
+:CP_MMS_CP02 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "资产管理"@zh ;
+    :hasControlPointID "MMS-CP02" ;
+    :hasDescription "资产清单"@zh .
+
+:CP_MMS_CP03 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "介质管理"@zh ;
+    :hasControlPointID "MMS-CP03" ;
+    :hasDescription "存储环境+传输控制"@zh .
+
+:CP_MMS_CP04 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "设备维护管理"@zh ;
+    :hasControlPointID "MMS-CP04" ;
+    :hasDescription "维护制度+监督控制"@zh .
+
+:CP_MMS_CP05 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "漏洞和风险管理"@zh ;
+    :hasControlPointID "MMS-CP05" ;
+    :hasDescription "漏洞识别+修补"@zh .
+
+:CP_MMS_CP06 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "网络和系统安全管理"@zh ;
+    :hasControlPointID "MMS-CP06" ;
+    :hasDescription "角色划分+账户管理+制度+配置手册+运维日志"@zh .
+
+:CP_MMS_CP07 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "恶意代码防范管理"@zh ;
+    :hasControlPointID "MMS-CP07" ;
+    :hasDescription "防恶意代码制度+查杀+分析"@zh .
+
+:CP_MMS_CP08 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "配置管理"@zh ;
+    :hasControlPointID "MMS-CP08" ;
+    :hasDescription "配置信息记录+版本+补丁"@zh .
+
+:CP_MMS_CP09 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "密码管理"@zh ;
+    :hasControlPointID "MMS-CP09" ;
+    :hasDescription "遵循国标+认证产品"@zh .
+
+:CP_MMS_CP10 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "变更管理"@zh ;
+    :hasControlPointID "MMS-CP10" ;
+    :hasDescription "变更方案+评审审批"@zh .
+
+:CP_MMS_CP11 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "备份与恢复管理"@zh ;
+    :hasControlPointID "MMS-CP11" ;
+    :hasDescription "备份识别+策略+程序"@zh .
+
+:CP_MMS_CP12 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "安全事件处置"@zh ;
+    :hasControlPointID "MMS-CP12" ;
+    :hasDescription "报告+处置流程+分析鉴定"@zh .
+
+:CP_MMS_CP13 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "应急预案管理"@zh ;
+    :hasControlPointID "MMS-CP13" ;
+    :hasDescription "应急预案+培训+演练"@zh .
+
+:CP_MMS_CP14 rdf:type :ControlPoint , owl:NamedIndividual ;
+    rdfs:label "外包运维管理"@zh ;
+    :hasControlPointID "MMS-CP14" ;
+    :hasDescription "合规选择+协议签订"@zh .
+
+
+# ============================================================
+# 九、高风险判例实例 (部分，基于公网安[2025]2391号)
+# ============================================================
+
+:HR_6111 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "机房出入口访问控制措施缺失"@zh ;
+    :hasDescription "PES-CP02判定为不符合"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_PES_CP02 .
+
+:HR_6112 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "机房防火措施缺失"@zh ;
+    :hasDescription "PES-CP05判定为不符合"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_PES_CP05 .
+
+:HR_6131 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "机房短期备用电力供应措施缺失"@zh ;
+    :hasDescription "PES-CP09判定为不符合，且业务连续性要求高"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_PES_CP09 .
+
+:HR_6211 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "重要网络区域边界访问控制措施缺失"@zh ;
+    :hasDescription "CNS-CP01区域间无隔离"@zh ;
+    :applicable_level :L2 ;
+    :mapped_to_control :CP_CNS_CP01 .
+
+:HR_6221 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "关键线路和设备冗余措施缺失"@zh ;
+    :hasDescription "CNS-CP01无冗余，且业务连续性要求高"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_CNS_CP01 .
+
+:HR_6231 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "采用无加密措施传输重要数据"@zh ;
+    :hasDescription "CNS-CP02判定为不符合"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_CNS_CP02 .
+
+:HR_6311 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "网络边界接入设备或端口不可控"@zh ;
+    :hasDescription "ABS-CP01判定为不符合"@zh ;
+    :applicable_level :L2 ;
+    :mapped_to_control :CP_ABS_CP01 .
+
+:HR_6411 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "存在空口令、弱口令、通用口令"@zh ;
+    :hasDescription "CES-CP01判定为不符合"@zh ;
+    :applicable_level :L1 ;
+    :mapped_to_control :CP_CES_CP01 .
+
+:HR_6412 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "鉴别信息明文传输"@zh ;
+    :hasDescription "CES-CP01鉴别未加密"@zh ;
+    :applicable_level :L1 ;
+    :mapped_to_control :CP_CES_CP01 .
+
+:HR_6413 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "未采用两种或以上组合鉴别技术"@zh ;
+    :hasDescription "CES-CP01单因素鉴别"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_CES_CP01 .
+
+:HR_6421 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "存在可被利用的高危安全漏洞"@zh ;
+    :hasDescription "CES-CP04漏洞扫描发现高危漏洞"@zh ;
+    :applicable_level :L2 ;
+    :mapped_to_control :CP_CES_CP04 .
+
+:HR_6431 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "重要数据无本地备份措施"@zh ;
+    :hasDescription "CES-CP09无备份"@zh ;
+    :applicable_level :L3 ;
+    :mapped_to_control :CP_CES_CP09 .
+
+:HR_6441 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "恶意代码防范措施缺失"@zh ;
+    :hasDescription "CES-CP05未安装防恶意代码软件"@zh ;
+    :applicable_level :L2 ;
+    :mapped_to_control :CP_CES_CP05 .
+
+:HR_6511 rdf:type :HighRiskCriteria , owl:NamedIndividual ;
+    rdfs:label "未定期进行等级测评"@zh ;
+    :hasDescription "CMS-CP09测评超期"@zh ;
+    :applicable_level :L1 ;
+    :mapped_to_control :CP_CMS_CP09 .
+
+# ============================================================
+# 十、安全等级实例
+# ============================================================
+
+:L1 rdf:type :SecurityLevel , owl:NamedIndividual ;
+    rdfs:label "第一级"@zh ;
+    :hasSecurityLevelCode "S1A1G1" .
+
+:L2 rdf:type :SecurityLevel , owl:NamedIndividual ;
+    rdfs:label "第二级"@zh ;
+    :hasSecurityLevelCode "S2A2G2" .
+
+:L3 rdf:type :SecurityLevel , owl:NamedIndividual ;
+    rdfs:label "第三级"@zh ;
+    :hasSecurityLevelCode "S3A3G3" .
+
+:L4 rdf:type :SecurityLevel , owl:NamedIndividual ;
+    rdfs:label "第四级"@zh ;
+    :hasSecurityLevelCode "S4A4G4" .
+
+:L5 rdf:type :SecurityLevel , owl:NamedIndividual ;
+    rdfs:label "第五级"@zh ;
+    :hasSecurityLevelCode "S5A5G5" .

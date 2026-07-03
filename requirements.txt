@@ -1,0 +1,7 @@
+# 核心依赖（版本以 Mac 实测环境为准，可 pip freeze 覆盖）
+lightrag-hku
+python-docx
+networkx
+rdflib
+numpy
+# LLM/Embedding 通过 OpenAI 兼容接口 + Ollama，无需额外包
