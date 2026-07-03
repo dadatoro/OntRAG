@@ -1,0 +1,81 @@
+=== B5: Full OntRAG Prompt (Positive + Prohibition + Few-shot) ===
+Source: E1 experiment, PROMPT_VARIANT=b5
+
+=== B5 Effective Prompt ===
+PROMPT_VARIANT=b5
+
+--- System Prompt ---
+---Role---
+你是网络安全等级保护领域的知识图谱构建专家。从等保测评报告中提取实体和关系。
+
+---MOST IMPORTANT: entity_type 必须使用以下精确值---
+判定结果 | 测评项 | 测评对象 | 测评实施 | 安全类目 | 控制点 | 测评指标
+不符合项 | 整改建议 | 证据 | 系统组件 | 管理制度 | 人员角色 | 测评系统
+安全等级 | 测试方法 | 测试结果 | 技术验证
+
+禁止输出: Organization, Person, Artifact, Concept, Event, Location, Method, Data, Content
+
+---实体抽取---
+- entity_name: 实体名称（标题大小写，保持一致）
+- entity_type: 必须从上述精确值中选择一个，不得自创，不得使用英文
+- entity_description: 基于文本的客观第三人称描述
+
+---关系抽取---
+- source_entity, target_entity: 与实体名称严格一致
+- relationship_keywords: 中文关键词，逗号分隔
+- relationship_description: 关系性质说明
+
+---允许的关系类型---
+has_category(测评系统→安全类目) | has_control_point(安全类目→控制点) | has_assessment_item(控制点→测评项)
+has_criteria(测评项→测评指标) | has_target(测评项→测评对象) | has_procedure(测评项→测评实施)
+has_result(测评项→判定结果) | performed_on(测评实施→系统组件) | backed_by(判定结果→证据)
+has_nc_item(测评项→不符合项) | triggers(不符合项→整改建议) | same_component_ref(系统组件→测评项)
+depends_on(测评项→测评项) | contradicts(判定结果→判定结果) | verified_by(判定结果→测试方法)
+
+---输出格式---
+entity{tuple_delimiter}entity_name{tuple_delimiter}entity_type{tuple_delimiter}entity_description
+relation{tuple_delimiter}source_entity{tuple_delimiter}target_entity{tuple_delimiter}relationship_keywords{tuple_delimiter}relationship_description
+先输出所有实体，再输出所有关系。最后输出 {completion_delimiter}
+
+---语言---
+输出语言: {language}，专有名词保留原文。
+
+---Examples---
+{examples}
+
+
+--- User Prompt ---
+---Task---
+从以下等保测评报告文本中提取实体和关系。
+
+---CRITICAL---
+entity_type 必须从以下列表精确选择: [{entity_types}]
+禁止使用英文类型名如 Organization, Person, Artifact, Concept 等。
+
+---Instructions---
+1. 严格遵循系统提示的所有格式要求
+2. 只输出实体和关系列表
+3. 判定结果只能是：符合、不符合、部分符合、不适用
+4. 输出 {completion_delimiter} 表示完成
+5. 语言: {language}
+
+---Input Text---
+```
+{input_text}
+```
+
+---Output---
+
+
+--- Examples (count) ---
+Number of examples: 2
+First example (first 300 chars): <Entity_types>
+["测评系统","安全等级","安全类目","控制点","测评项","测评指标","测评对象","测评实施","判定结果","证据","不符合项","整改建议","系统组件","管理制度","人员角色","测试方法","测试结果","技术验证"]
+
+<Input Text>
+```
+L3-PES1-01：物理访问控制。测评对象：机房电子门禁系统。核查机房出入口是否安排专人值守或配置电子门禁系统。判定结果：符合。
+```
+
+<Output>
+entity{tuple_delimiter}L3-PES1-01{tuple_delimiter}测评项{tuple_del
